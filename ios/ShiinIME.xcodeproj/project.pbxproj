@@ -3,11 +3,12 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 63;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		0982CEBA6E760B4F9E0150DA /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB2646EF48C5C23E42CA178F /* KeyboardViewController.swift */; };
+		23F52E9FE7709FF41F73E82F /* DemoRecordingUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76360AAA741AC10D28C2A1F7 /* DemoRecordingUITests.swift */; };
 		42D6B91187C213B5612600B9 /* AzooKeyConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB395208CE7E989529427A8A /* AzooKeyConverter.swift */; };
 		595E76406A5F8F9C710802DE /* decoder_step.mlpackage in Resources */ = {isa = PBXBuildFile; fileRef = 094302C054259203C80C1BE4 /* decoder_step.mlpackage */; };
 		77BB46AD7BE2A31D490E5A4A /* KanaKanjiConverterModuleWithDefaultDictionary in Frameworks */ = {isa = PBXBuildFile; productRef = FD6A13F3C63A94ABF4F17667 /* KanaKanjiConverterModuleWithDefaultDictionary */; };
@@ -20,6 +21,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		8B1DD4B459383CFB65FEFA4D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C4CE5D2DF4A3E293FF8E968A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 53573741EE04F63A4DF45603;
+			remoteInfo = ShiinIMEApp;
+		};
 		D92C3E5E179B228FCA79EA31 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = C4CE5D2DF4A3E293FF8E968A /* Project object */;
@@ -45,15 +53,17 @@
 
 /* Begin PBXFileReference section */
 		094302C054259203C80C1BE4 /* decoder_step.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder; name = decoder_step.mlpackage; path = ShiinIMEKeyboard/Resources/decoder_step.mlpackage; sourceTree = SOURCE_ROOT; };
+		3C0BF437F6396480035833B9 /* ShiinIMEUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ShiinIMEUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4677C2A4FD827C13DB744D37 /* ShiinInferenceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiinInferenceEngine.swift; sourceTree = "<group>"; };
 		47DFFB4676AD4CD54A6748B8 /* ShiinIMEApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShiinIMEApp.swift; sourceTree = "<group>"; };
 		740544C170B566E657EF04B0 /* encoder.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder; name = encoder.mlpackage; path = ShiinIMEKeyboard/Resources/encoder.mlpackage; sourceTree = SOURCE_ROOT; };
-		8AB651BCE7A2AAD5843828CD /* ShiinIMEApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShiinIMEApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		76360AAA741AC10D28C2A1F7 /* DemoRecordingUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoRecordingUITests.swift; sourceTree = "<group>"; };
+		8AB651BCE7A2AAD5843828CD /* ShiinIMEApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ShiinIMEApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB395208CE7E989529427A8A /* AzooKeyConverter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AzooKeyConverter.swift; sourceTree = "<group>"; };
 		CB2646EF48C5C23E42CA178F /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
 		E4533BCC39E11E3F0C2DF668 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		E752B851951E6476F31F2F51 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		EE230BA3DD39874AEEB94379 /* ShiinIMEKeyboard.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShiinIMEKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		EE230BA3DD39874AEEB94379 /* ShiinIMEKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ShiinIMEKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		FF65288D054A78C84C5C1ECA /* vocab.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = vocab.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -74,8 +84,17 @@
 			children = (
 				F7F9920C2EA9F1CC81934A69 /* ShiinIMEApp */,
 				A867B3830EC99337266A3E39 /* ShiinIMEKeyboard */,
+				842FBDA027E12A3C3D90B411 /* ShiinIMEUITests */,
 				F7F72157035A03197767DEBE /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		842FBDA027E12A3C3D90B411 /* ShiinIMEUITests */ = {
+			isa = PBXGroup;
+			children = (
+				76360AAA741AC10D28C2A1F7 /* DemoRecordingUITests.swift */,
+			);
+			path = ShiinIMEUITests;
 			sourceTree = "<group>";
 		};
 		A2E0EA1284ACF876D871EC5D /* Sources */ = {
@@ -102,6 +121,7 @@
 			children = (
 				8AB651BCE7A2AAD5843828CD /* ShiinIMEApp.app */,
 				EE230BA3DD39874AEEB94379 /* ShiinIMEKeyboard.appex */,
+				3C0BF437F6396480035833B9 /* ShiinIMEUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -168,6 +188,24 @@
 			productReference = EE230BA3DD39874AEEB94379 /* ShiinIMEKeyboard.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		C67653A44186F9FFF82C6D65 /* ShiinIMEUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EA90033A2EDD2380AEEA2085 /* Build configuration list for PBXNativeTarget "ShiinIMEUITests" */;
+			buildPhases = (
+				C966DEC035BDCA14CE885FDA /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3C55ACBE5513EA5DE1C16E30 /* PBXTargetDependency */,
+			);
+			name = ShiinIMEUITests;
+			packageProductDependencies = (
+			);
+			productName = ShiinIMEUITests;
+			productReference = 3C0BF437F6396480035833B9 /* ShiinIMEUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -176,6 +214,11 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					C67653A44186F9FFF82C6D65 = {
+						TestTargetID = 53573741EE04F63A4DF45603;
+					};
+				};
 			};
 			buildConfigurationList = C1D3F197DAB73F2F1D49F338 /* Build configuration list for PBXProject "ShiinIME" */;
 			compatibilityVersion = "Xcode 14.0";
@@ -190,11 +233,13 @@
 			packageReferences = (
 				FB1FABA40254C0D53171D1EA /* XCRemoteSwiftPackageReference "AzooKeyKanaKanjiConverter" */,
 			);
+			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				53573741EE04F63A4DF45603 /* ShiinIMEApp */,
 				8AE142EEA783579E9A3851C9 /* ShiinIMEKeyboard */,
+				C67653A44186F9FFF82C6D65 /* ShiinIMEUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -223,6 +268,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C966DEC035BDCA14CE885FDA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				23F52E9FE7709FF41F73E82F /* DemoRecordingUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		CF3FAA589771BCB00652E9D1 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -235,6 +288,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		3C55ACBE5513EA5DE1C16E30 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 53573741EE04F63A4DF45603 /* ShiinIMEApp */;
+			targetProxy = 8B1DD4B459383CFB65FEFA4D /* PBXContainerItemProxy */;
+		};
 		7814CC58201B97392366DE4E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 8AE142EEA783579E9A3851C9 /* ShiinIMEKeyboard */;
@@ -246,7 +304,6 @@
 		183EF8225F07B4C5B5225686 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				DEVELOPMENT_TEAM = 27X2W9ZM42;
 				INFOPLIST_FILE = ShiinIMEKeyboard/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -266,7 +323,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = 27X2W9ZM42;
 				INFOPLIST_FILE = ShiinIMEApp/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -348,7 +404,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = 27X2W9ZM42;
 				INFOPLIST_FILE = ShiinIMEApp/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -365,7 +420,6 @@
 		9B95B0F46B546356CFF2A4DA /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				DEVELOPMENT_TEAM = 27X2W9ZM42;
 				INFOPLIST_FILE = ShiinIMEKeyboard/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -379,6 +433,44 @@
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
+		};
+		A199099A578DB1A8EE876A1E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.yugoito.shiinime.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.10;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ShiinIMEApp;
+			};
+			name = Release;
+		};
+		C47EA796CB0C306574281970 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.yugoito.shiinime.uitests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.10;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ShiinIMEApp;
+			};
+			name = Debug;
 		};
 		E959FC022BBE3F7E841F685F /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -462,6 +554,15 @@
 			buildConfigurations = (
 				687738B80247B844B31ADFA4 /* Debug */,
 				E959FC022BBE3F7E841F685F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EA90033A2EDD2380AEEA2085 /* Build configuration list for PBXNativeTarget "ShiinIMEUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C47EA796CB0C306574281970 /* Debug */,
+				A199099A578DB1A8EE876A1E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

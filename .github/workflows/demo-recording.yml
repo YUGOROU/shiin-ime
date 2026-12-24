@@ -1,0 +1,125 @@
+name: Demo Recording
+
+on:
+  workflow_dispatch:
+
+jobs:
+  record-demo:
+    runs-on: macos-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Install ffmpeg
+        run: brew install ffmpeg
+
+      - name: Generate Xcode project
+        run: |
+          cd ios
+          xcodegen generate
+
+      - name: List available simulators
+        run: xcrun simctl list devices available
+
+      - name: Boot iPhone Simulator
+        run: |
+          # Find an available iPhone simulator (prefer latest Pro model)
+          UDID=$(xcrun simctl list devices available | grep "iPhone" | grep -v "iPad" | grep -v "unavailable" | head -1 | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')
+          echo "Using simulator UDID: $UDID"
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+
+          # Disable hardware keyboard so software keyboard appears
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+
+          # Boot the simulator
+          xcrun simctl boot "$UDID" || true
+          sleep 5
+
+          # Wait for simulator to be fully booted
+          xcrun simctl bootstatus "$UDID" -b
+
+          # Open Simulator app
+          open -a Simulator
+          sleep 5
+
+      - name: Build for testing
+        run: |
+          cd ios
+          xcodebuild \
+            -project ShiinIME.xcodeproj \
+            -scheme ShiinIMEApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -configuration Debug \
+            -derivedDataPath ./DerivedData \
+            build-for-testing \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee /tmp/build.log
+
+      - name: Start video recording
+        run: |
+          mkdir -p /tmp/recording
+          # Start recording in background
+          nohup xcrun simctl io "$UDID" recordVideo --type=mp4 /tmp/recording/demo.mov > /tmp/recording/record.log 2>&1 &
+          echo "RECORD_PID=$!" >> "$GITHUB_ENV"
+          sleep 3
+          echo "Recording started (PID: $RECORD_PID)"
+
+      - name: Run UI test (records demo)
+        run: |
+          cd ios
+          xcodebuild \
+            -project ShiinIME.xcodeproj \
+            -scheme ShiinIMEApp \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -configuration Debug \
+            -derivedDataPath ./DerivedData \
+            -only-testing:ShiinIMEUITests/DemoRecordingUITests/testRecordDemo \
+            test-without-building \
+            2>&1 | tee /tmp/test.log
+          echo "Test exit code: $?"
+
+      - name: Stop video recording
+        run: |
+          # Stop the recording process
+          pkill -f "simctl io.*recordVideo" || true
+          sleep 3
+          ls -la /tmp/recording/
+
+      - name: Convert to MP4 and optimize
+        run: |
+          # simctl records as .mov, convert to .mp4 for smaller size
+          if [ -f /tmp/recording/demo.mov ]; then
+            ffmpeg -i /tmp/recording/demo.mov -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k -movflags +faststart /tmp/recording/shiin-ime-demo.mp4 -y 2>&1 || \
+            cp /tmp/recording/demo.mov /tmp/recording/shiin-ime-demo.mp4
+          fi
+          ls -la /tmp/recording/
+
+      - name: Upload demo video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: shiin-ime-demo-video
+          path: /tmp/recording/shiin-ime-demo.mp4
+          retention-days: 30
+
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs
+          path: |
+            /tmp/build.log
+            /tmp/test.log
+            /tmp/recording/record.log
+          retention-days: 7

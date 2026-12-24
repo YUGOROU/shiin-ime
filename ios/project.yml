@@ -63,3 +63,17 @@ targets:
             PrefersRightToLeft: NO
             PrimaryLanguage: ja-JP
             RequestsOpenAccess: NO
+
+  ShiinIMEUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources: ShiinIMEUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yugoito.shiinime.uitests
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.10"
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: ShiinIMEApp
