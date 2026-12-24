@@ -2,6 +2,11 @@ name: Demo Recording
 
 on:
   workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for manual trigger'
+        required: false
+        default: 'demo'
 
 jobs:
   record-demo:
