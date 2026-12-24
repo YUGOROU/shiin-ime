@@ -11,29 +11,24 @@ final class DemoRecordingUITests: XCTestCase {
         settings.launch()
         sleep(3)
 
-        // Navigate to General
         print("[Demo] Navigating to General...")
-        scrollAndTap(settings: settings, label: "General")
+        scrollAndTapFirst(settings: settings, label: "General")
         sleep(2)
 
-        // Navigate to Keyboard
         print("[Demo] Navigating to Keyboard...")
-        scrollAndTap(settings: settings, label: "Keyboard")
+        scrollAndTapFirst(settings: settings, label: "Keyboard")
         sleep(2)
 
-        // Navigate to Keyboards
         print("[Demo] Navigating to Keyboards...")
-        scrollAndTap(settings: settings, label: "Keyboards")
+        scrollAndTapFirst(settings: settings, label: "Keyboards")
         sleep(2)
 
-        // Scroll down and tap "Add New Keyboard..."
         print("[Demo] Looking for Add New Keyboard...")
-        scrollAndTap(settings: settings, label: "Add New Keyboard...")
+        scrollAndTapFirst(settings: settings, label: "Add New Keyboard...")
         sleep(2)
 
-        // Find and tap "Shiin IME" (may need scrolling)
         print("[Demo] Looking for Shiin IME...")
-        scrollAndTap(settings: settings, label: "Shiin IME")
+        scrollAndTapFirst(settings: settings, label: "Shiin IME")
         sleep(2)
 
         print("[Demo] Keyboard enabled. Returning to app...")
@@ -52,11 +47,10 @@ final class DemoRecordingUITests: XCTestCase {
         textField.tap()
         sleep(3)
 
-        // MARK: - Step 4: Dump UI state
         dumpUI(app: app, tag: "after-text-field-tap")
 
-        // MARK: - Step 5: Switch to Shiin IME via globe
-        let kButton = app.buttons["k"]
+        // MARK: - Step 4: Switch to Shiin IME via globe
+        let kButton = app.buttons["k"].firstMatch
         if !kButton.exists {
             print("[Demo] Shiin keyboard not active. Trying globe...")
             trySwitchKeyboard(app: app)
@@ -64,9 +58,9 @@ final class DemoRecordingUITests: XCTestCase {
             dumpUI(app: app, tag: "after-keyboard-switch")
         }
 
-        // MARK: - Step 6: Type "ktk"
-        let kBtn = app.buttons["k"]
-        let tBtn = app.buttons["t"]
+        // MARK: - Step 5: Type "ktk"
+        let kBtn = app.buttons["k"].firstMatch
+        let tBtn = app.buttons["t"].firstMatch
 
         print("[Demo] k exists: \(kBtn.exists), t exists: \(tBtn.exists)")
 
@@ -86,11 +80,10 @@ final class DemoRecordingUITests: XCTestCase {
         kBtn.tap()
         sleep(4)
 
-        // MARK: - Step 7: Dump candidates
         dumpUI(app: app, tag: "after-typing")
 
-        // MARK: - Step 8: Select candidate
-        let kitakuButton = app.buttons["帰宅"]
+        // MARK: - Step 6: Select candidate
+        let kitakuButton = app.buttons["帰宅"].firstMatch
         if kitakuButton.exists {
             print("[Demo] Found 帰宅, tapping...")
             kitakuButton.tap()
@@ -115,12 +108,12 @@ final class DemoRecordingUITests: XCTestCase {
 
     // MARK: - Helper Functions
 
-    func scrollAndTap(settings: XCUIApplication, label: String) {
+    func scrollAndTapFirst(settings: XCUIApplication, label: String) {
         let tables = settings.tables
         let table = tables.firstMatch
 
-        let staticText = settings.staticTexts[label]
-        let cell = tables.cells.containing(.staticText, identifier: label).element
+        let staticText = settings.staticTexts[label].firstMatch
+        let cell = tables.cells.containing(.staticText, identifier: label).firstMatch
 
         if staticText.exists {
             print("[Demo]   Found '\(label)' as staticText")
@@ -156,13 +149,13 @@ final class DemoRecordingUITests: XCTestCase {
     func trySwitchKeyboard(app: XCUIApplication) {
         let labels = ["Next keyboard", "Next Keyboard", "Globe", "🌐", "Emoji", "keyboard"]
         for label in labels {
-            let button = app.buttons[label]
+            let button = app.buttons[label].firstMatch
             if button.exists {
                 print("[Demo]   Tapping '\(label)' to switch keyboard...")
                 button.tap()
                 sleep(2)
 
-                let shiinOption = app.buttons["Shiin IME"]
+                let shiinOption = app.buttons["Shiin IME"].firstMatch
                 if shiinOption.exists {
                     print("[Demo]   Found Shiin IME in picker")
                     shiinOption.tap()
@@ -170,7 +163,7 @@ final class DemoRecordingUITests: XCTestCase {
                     return
                 }
 
-                if app.buttons["k"].exists {
+                if app.buttons["k"].firstMatch.exists {
                     print("[Demo]   'k' appeared after tap")
                     return
                 }
@@ -182,7 +175,7 @@ final class DemoRecordingUITests: XCTestCase {
         coordinate.tap()
         sleep(2)
 
-        let shiinOption = app.buttons["Shiin IME"]
+        let shiinOption = app.buttons["Shiin IME"].firstMatch
         if shiinOption.exists {
             shiinOption.tap()
             sleep(2)
