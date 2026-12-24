@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var text: String = ""
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
@@ -14,6 +16,12 @@ struct ContentView: View {
                 Text("子音だけ入力→ローマ字→かな漢字 変換")
                     .font(.subheadline)
                     .foregroundColor(.secondary)
+
+                TextField("ここで試せます", text: $text)
+                    .textFieldStyle(.roundedBorder)
+                    .font(.title2)
+                    .padding(.horizontal)
+                    .accessibilityIdentifier("demoTextField")
 
                 Divider()
 
