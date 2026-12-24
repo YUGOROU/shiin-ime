@@ -48,13 +48,19 @@ jobs:
 
       - name: Run UI test
         run: |
+          set -o pipefail
           cd ios
           xcodebuild -project ShiinIME.xcodeproj -scheme ShiinIMEApp -destination "platform=iOS Simulator,id=$UDID" -configuration Debug -derivedDataPath ./DerivedData -only-testing:ShiinIMEUITests/DemoRecordingUITests/testRecordDemo test-without-building 2>&1 | tee /tmp/test.log
+          TEST_EXIT=$?
+          echo "Test exit code: $TEST_EXIT"
+          exit $TEST_EXIT
 
       - name: Stop video recording
+        if: always()
         run: bash scripts/record-video.sh "$UDID" stop
 
       - name: Convert to MP4
+        if: always()
         run: |
           if [ -f /tmp/recording/demo.mov ]; then
             ffmpeg -i /tmp/recording/demo.mov -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k -movflags +faststart /tmp/recording/shiin-ime-demo.mp4 -y 2>&1 || cp /tmp/recording/demo.mov /tmp/recording/shiin-ime-demo.mp4
@@ -62,6 +68,7 @@ jobs:
           ls -la /tmp/recording/
 
       - name: Upload demo video artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: shiin-ime-demo-video

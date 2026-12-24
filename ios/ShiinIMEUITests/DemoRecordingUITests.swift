@@ -2,147 +2,119 @@ import XCTest
 
 final class DemoRecordingUITests: XCTestCase {
 
-    /// Records a demo of the Shiin IME keyboard.
-    /// The keyboard is pre-enabled via simulator preferences plist edit.
-    /// This test:
-    /// 1. Launches the demo app
-    /// 2. Taps the text field to bring up the keyboard
-    /// 3. Switches to Shiin IME via globe icon if needed
-    /// 4. Types "ktk" (consonants)
-    /// 5. Selects the "帰宅" candidate
     func testRecordDemo() {
         let app = XCUIApplication()
 
         // MARK: - Step 1: Launch the demo app
-
+        print("[Demo] Launching app...")
         app.launch()
         sleep(3)
 
         // MARK: - Step 2: Tap the text field to bring up keyboard
-
+        print("[Demo] Looking for text field...")
         let textField = app.textFields["demoTextField"]
         XCTAssertTrue(textField.waitForExistence(timeout: 10), "Text field should exist")
+        print("[Demo] Tapping text field...")
         textField.tap()
         sleep(3)
 
-        // MARK: - Step 3: Ensure Shiin IME keyboard is active
+        // MARK: - Step 3: Dump current UI state for debugging
+        print("[Demo] Dumping UI hierarchy...")
+        let buttons = app.buttons.allElementsBoundByIndex
+        print("[Demo] Found \(buttons.count) buttons:")
+        for (index, button) in buttons.enumerated() {
+            print("[Demo]   [\(index)] label='\(button.label)' id='\(button.identifier)' exists=\(button.exists)")
+        }
 
-        // Check if we're already on the Shiin keyboard by looking for its keys
+        // MARK: - Step 4: Check if Shiin keyboard is active
         let kButton = app.buttons["k"]
+        print("[Demo] 'k' button exists: \(kButton.exists)")
 
         if !kButton.exists {
-            // Shiin keyboard is not active. Try to switch via globe/next-keyboard button.
-            // The globe icon on the system keyboard has various accessibility labels.
-            let possibleGlobeLabels = ["Next keyboard", "Next Keyboard", "keyboard", "Globe", "🌐", "Earth"]
-
-            var switched = false
-            for label in possibleGlobeLabels {
+            print("[Demo] Shiin keyboard not active. Trying to switch...")
+            let possibleLabels = ["Next keyboard", "Next Keyboard", "keyboard", "Globe", "🌐", "Earth", "Emoji"]
+            for label in possibleLabels {
                 let button = app.buttons[label]
                 if button.exists {
+                    print("[Demo] Found globe button with label: \(label)")
                     button.tap()
                     sleep(2)
 
-                    // Check if a keyboard picker appeared
                     let shiinOption = app.buttons["Shiin IME"]
-                    let shiinStatic = app.staticTexts["Shiin IME"]
                     if shiinOption.exists {
+                        print("[Demo] Found Shiin IME in picker, tapping...")
                         shiinOption.tap()
-                        switched = true
-                        sleep(2)
-                        break
-                    } else if shiinStatic.exists {
-                        shiinStatic.tap()
-                        switched = true
                         sleep(2)
                         break
                     }
 
-                    // If no picker, the tap might have cycled to the next keyboard
                     if app.buttons["k"].exists {
-                        switched = true
+                        print("[Demo] 'k' button now exists after tap")
                         break
                     }
                 }
             }
-
-            // Also try buttons containing "keyboard" in their label
-            if !switched {
-                let keyboardButtons = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'keyboard'"))
-                for i in 0..<keyboardButtons.count {
-                    let button = keyboardButtons.element(boundBy: i)
-                    if button.exists {
-                        button.tap()
-                        sleep(2)
-                        if app.buttons["k"].exists {
-                            switched = true
-                            break
-                        }
-                        // Check for picker
-                        if app.buttons["Shiin IME"].exists {
-                            app.buttons["Shiin IME"].tap()
-                            switched = true
-                            sleep(2)
-                            break
-                        }
-                    }
-                }
-            }
-
-            sleep(2)
         }
 
-        // MARK: - Step 4: Type "ktk" on the Shiin IME keyboard
+        sleep(2)
 
-        // Verify we're on the Shiin keyboard
+        // MARK: - Step 5: Dump UI again after switching
+        print("[Demo] Post-switch UI dump:")
+        let buttons2 = app.buttons.allElementsBoundByIndex
+        print("[Demo] Found \(buttons2.count) buttons:")
+        for (index, button) in buttons2.enumerated() {
+            print("[Demo]   [\(index)] label='\(button.label)' exists=\(button.exists)")
+        }
+
+        // MARK: - Step 6: Type "ktk"
         let kBtn = app.buttons["k"]
         let tBtn = app.buttons["t"]
 
-        XCTAssertTrue(kBtn.exists, "Shiin IME keyboard 'k' button should exist")
-        XCTAssertTrue(tBtn.exists, "Shiin IME keyboard 't' button should exist")
+        print("[Demo] k exists: \(kBtn.exists), t exists: \(tBtn.exists)")
 
-        // Tap k → t → k with delays for visibility
+        guard kBtn.exists && tBtn.exists else {
+            print("[Demo] ERROR: Shiin keyboard keys not found!")
+            XCTAssertTrue(false, "Shiin IME keyboard keys not found")
+            return
+        }
+
+        print("[Demo] Typing k...")
         kBtn.tap()
         sleep(1)
+        print("[Demo] Typing t...")
         tBtn.tap()
         sleep(1)
+        print("[Demo] Typing k...")
         kBtn.tap()
-        sleep(3) // Wait for CoreML inference + AzooKey conversion
+        sleep(3)
 
-        // MARK: - Step 5: Select the "帰宅" candidate
+        // MARK: - Step 7: Dump candidates
+        print("[Demo] Looking for candidates...")
+        let buttons3 = app.buttons.allElementsBoundByIndex
+        print("[Demo] Found \(buttons3.count) buttons after typing:")
+        for (index, button) in buttons3.enumerated() {
+            print("[Demo]   [\(index)] label='\(button.label)' exists=\(button.exists)")
+        }
 
-        sleep(2) // Extra wait for conversion
-
-        // Try to find and tap the "帰宅" candidate
+        // MARK: - Step 8: Select candidate
         let kitakuButton = app.buttons["帰宅"]
         if kitakuButton.exists {
+            print("[Demo] Found 帰宅 candidate, tapping...")
             kitakuButton.tap()
             sleep(2)
         } else {
-            // Fallback: look for any candidate button in the candidate bar
-            // Candidates are UIButton with system font, appear at top of keyboard
-            let candidatePred = NSPredicate(format: "label CONTAINS[c] '帰' OR label CONTAINS[c] 'き' OR label CONTAINS[c] 'カ'")
-            let candidates = app.buttons.matching(candidatePred)
-            if candidates.count > 0 {
-                candidates.firstMatch.tap()
-                sleep(2)
-            } else {
-                // Last resort: tap the first button that's not a letter key
-                // (candidate buttons don't have single-letter labels)
-                let allButtons = app.buttons
-                for i in 0..<allButtons.count {
-                    let btn = allButtons.element(boundBy: i)
-                    if btn.exists, let label = btn.label as String? {
-                        // Skip letter keys and special keys
-                        if label.count > 1 && !["space", "return", "⌫", "🌐"].contains(label) {
-                            btn.tap()
-                            sleep(2)
-                            break
-                        }
-                    }
+            print("[Demo] 帰宅 not found, looking for any candidate...")
+            for button in buttons3 {
+                if button.exists && button.label.count > 1 && !["space", "return", "⌫", "🌐"].contains(button.label) {
+                    print("[Demo] Tapping candidate: \(button.label)")
+                    button.tap()
+                    sleep(2)
+                    break
                 }
             }
         }
 
         sleep(3)
+        print("[Demo] Test completed")
     }
 }
