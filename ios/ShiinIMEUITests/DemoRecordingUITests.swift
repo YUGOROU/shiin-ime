@@ -2,168 +2,147 @@ import XCTest
 
 final class DemoRecordingUITests: XCTestCase {
 
-    /// Records a demo of the Shiin IME keyboard:
-    /// 1. Enables the Shiin IME keyboard in Settings
-    /// 2. Opens the demo app and taps the text field
-    /// 3. Switches to Shiin IME keyboard via globe icon
+    /// Records a demo of the Shiin IME keyboard.
+    /// The keyboard is pre-enabled via simulator preferences plist edit.
+    /// This test:
+    /// 1. Launches the demo app
+    /// 2. Taps the text field to bring up the keyboard
+    /// 3. Switches to Shiin IME via globe icon if needed
     /// 4. Types "ktk" (consonants)
     /// 5. Selects the "帰宅" candidate
     func testRecordDemo() {
         let app = XCUIApplication()
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
 
-        // MARK: - Step 1: Enable Shiin IME keyboard in Settings
-
-        settings.launch()
-        sleep(2)
-
-        // Navigate: General → Keyboard → Keyboards → Add New Keyboard → Shiin IME
-        // iOS 18+: Settings uses a table view
-        let tablesQuery = settings.tables
-
-        // Tap "General"
-        let generalCell = tablesQuery.cells.containing(.staticText, identifier: "General").element
-        if generalCell.exists {
-            generalCell.tap()
-        } else {
-            settings.staticTexts["General"].tap()
-        }
-        sleep(1)
-
-        // Tap "Keyboard"
-        let keyboardCell = tablesQuery.cells.containing(.staticText, identifier: "Keyboard").element
-        if keyboardCell.exists {
-            keyboardCell.tap()
-        } else {
-            settings.staticTexts["Keyboard"].tap()
-        }
-        sleep(1)
-
-        // Tap "Keyboards"
-        let keyboardsCell = tablesQuery.cells.containing(.staticText, identifier: "Keyboards").element
-        if keyboardsCell.exists {
-            keyboardsCell.tap()
-        } else {
-            settings.staticTexts["Keyboards"].tap()
-        }
-        sleep(1)
-
-        // Tap "Add New Keyboard..."
-        let addKeyboardCell = tablesQuery.cells.containing(.staticText, identifier: "Add New Keyboard...").element
-        if addKeyboardCell.exists {
-            addKeyboardCell.tap()
-        } else {
-            settings.staticTexts["Add New Keyboard..."].tap()
-        }
-        sleep(1)
-
-        // Find and tap "Shiin IME" in the third-party keyboards section
-        // It may be under a " DEVELOPER" or third-party section
-        let shiinCell = tablesQuery.cells.containing(.staticText, identifier: "Shiin IME").element
-        if shiinCell.exists {
-            shiinCell.tap()
-        } else {
-            // Try scrolling to find it
-            tablesQuery.element.swipeUp()
-            sleep(1)
-            settings.staticTexts["Shiin IME"].tap()
-        }
-        sleep(1)
-
-        // MARK: - Step 2: Return to home and launch demo app
-
-        // Go back to Settings main screen, then home
-        // Press the back button multiple times or use home indicator
-        // On simulator, we can use the home button equivalent
-        sleep(1)
-
-        // Terminate settings and launch our app
-        settings.terminate()
-        sleep(1)
+        // MARK: - Step 1: Launch the demo app
 
         app.launch()
-        sleep(2)
+        sleep(3)
 
-        // MARK: - Step 3: Tap the text field to bring up keyboard
+        // MARK: - Step 2: Tap the text field to bring up keyboard
 
         let textField = app.textFields["demoTextField"]
-        XCTAssertTrue(textField.waitForExistence(timeout: 5), "Text field should exist")
+        XCTAssertTrue(textField.waitForExistence(timeout: 10), "Text field should exist")
         textField.tap()
-        sleep(2)
+        sleep(3)
 
-        // MARK: - Step 4: Switch to Shiin IME keyboard via globe icon
+        // MARK: - Step 3: Ensure Shiin IME keyboard is active
 
-        // The globe icon (next keyboard) is on the system keyboard.
-        // We need to find and tap it to switch to Shiin IME.
-        // On iOS, the globe/emoji key is at the bottom-left of the keyboard.
-        //
-        // Try to find the "Next keyboard" button (accessibility label)
-        let nextKeyboardButton = app.buttons["Next keyboard"]
-        if nextKeyboardButton.exists {
-            // Tap and hold to show keyboard picker, or tap to cycle
-            nextKeyboardButton.tap()
-            sleep(1)
-
-            // If a picker appeared, select Shiin IME
-            let shiinKeyboardOption = app.buttons["Shiin IME"]
-            if shiinKeyboardOption.exists {
-                shiinKeyboardOption.tap()
-                sleep(1)
-            }
-        } else {
-            // Fallback: try pressing and holding the globe icon area
-            // The globe is typically at the bottom-left of the keyboard
-            // We'll try to find it by its accessibility label
-            let globeButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'keyboard' OR label CONTAINS[c] 'globe' OR label CONTAINS[c] '🌐'")).firstMatch
-            if globeButton.exists {
-                globeButton.tap()
-                sleep(1)
-            }
-        }
-
-        sleep(1)
-
-        // MARK: - Step 5: Type "ktk" on the Shiin IME keyboard
-
-        // The Shiin IME keyboard has buttons labeled "k", "t", etc.
-        // Tap k → t → k with small delays for visibility
+        // Check if we're already on the Shiin keyboard by looking for its keys
         let kButton = app.buttons["k"]
-        let tButton = app.buttons["t"]
 
-        if kButton.exists {
-            kButton.tap()
-            sleep(1)
+        if !kButton.exists {
+            // Shiin keyboard is not active. Try to switch via globe/next-keyboard button.
+            // The globe icon on the system keyboard has various accessibility labels.
+            let possibleGlobeLabels = ["Next keyboard", "Next Keyboard", "keyboard", "Globe", "🌐", "Earth"]
+
+            var switched = false
+            for label in possibleGlobeLabels {
+                let button = app.buttons[label]
+                if button.exists {
+                    button.tap()
+                    sleep(2)
+
+                    // Check if a keyboard picker appeared
+                    let shiinOption = app.buttons["Shiin IME"]
+                    let shiinStatic = app.staticTexts["Shiin IME"]
+                    if shiinOption.exists {
+                        shiinOption.tap()
+                        switched = true
+                        sleep(2)
+                        break
+                    } else if shiinStatic.exists {
+                        shiinStatic.tap()
+                        switched = true
+                        sleep(2)
+                        break
+                    }
+
+                    // If no picker, the tap might have cycled to the next keyboard
+                    if app.buttons["k"].exists {
+                        switched = true
+                        break
+                    }
+                }
+            }
+
+            // Also try buttons containing "keyboard" in their label
+            if !switched {
+                let keyboardButtons = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'keyboard'"))
+                for i in 0..<keyboardButtons.count {
+                    let button = keyboardButtons.element(boundBy: i)
+                    if button.exists {
+                        button.tap()
+                        sleep(2)
+                        if app.buttons["k"].exists {
+                            switched = true
+                            break
+                        }
+                        // Check for picker
+                        if app.buttons["Shiin IME"].exists {
+                            app.buttons["Shiin IME"].tap()
+                            switched = true
+                            sleep(2)
+                            break
+                        }
+                    }
+                }
+            }
+
+            sleep(2)
         }
-        if tButton.exists {
-            tButton.tap()
-            sleep(1)
-        }
-        if kButton.exists {
-            kButton.tap()
-            sleep(2) // Wait for inference + conversion
-        }
 
-        // MARK: - Step 6: Select the "帰宅" candidate
+        // MARK: - Step 4: Type "ktk" on the Shiin IME keyboard
 
-        // The candidate bar shows conversion candidates as buttons
-        // Look for "帰宅" or the first candidate button
-        sleep(2) // Extra wait for CoreML inference + AzooKey conversion
+        // Verify we're on the Shiin keyboard
+        let kBtn = app.buttons["k"]
+        let tBtn = app.buttons["t"]
 
+        XCTAssertTrue(kBtn.exists, "Shiin IME keyboard 'k' button should exist")
+        XCTAssertTrue(tBtn.exists, "Shiin IME keyboard 't' button should exist")
+
+        // Tap k → t → k with delays for visibility
+        kBtn.tap()
+        sleep(1)
+        tBtn.tap()
+        sleep(1)
+        kBtn.tap()
+        sleep(3) // Wait for CoreML inference + AzooKey conversion
+
+        // MARK: - Step 5: Select the "帰宅" candidate
+
+        sleep(2) // Extra wait for conversion
+
+        // Try to find and tap the "帰宅" candidate
         let kitakuButton = app.buttons["帰宅"]
         if kitakuButton.exists {
             kitakuButton.tap()
             sleep(2)
         } else {
-            // Fallback: tap the first button in the candidate bar area
-            // Candidates appear at the top of the keyboard
-            let candidateButtons = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] '帰' OR label CONTAINS[c] 'き'"))
-            if candidateButtons.count > 0 {
-                candidateButtons.firstMatch.tap()
+            // Fallback: look for any candidate button in the candidate bar
+            // Candidates are UIButton with system font, appear at top of keyboard
+            let candidatePred = NSPredicate(format: "label CONTAINS[c] '帰' OR label CONTAINS[c] 'き' OR label CONTAINS[c] 'カ'")
+            let candidates = app.buttons.matching(candidatePred)
+            if candidates.count > 0 {
+                candidates.firstMatch.tap()
                 sleep(2)
+            } else {
+                // Last resort: tap the first button that's not a letter key
+                // (candidate buttons don't have single-letter labels)
+                let allButtons = app.buttons
+                for i in 0..<allButtons.count {
+                    let btn = allButtons.element(boundBy: i)
+                    if btn.exists, let label = btn.label as String? {
+                        // Skip letter keys and special keys
+                        if label.count > 1 && !["space", "return", "⌫", "🌐"].contains(label) {
+                            btn.tap()
+                            sleep(2)
+                            break
+                        }
+                    }
+                }
             }
         }
 
-        sleep(2)
+        sleep(3)
     }
 }
