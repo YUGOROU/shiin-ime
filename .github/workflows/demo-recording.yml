@@ -1,12 +1,9 @@
 name: Demo Recording
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      reason:
-        description: 'Reason for manual trigger'
-        required: false
-        default: 'demo'
 
 jobs:
   record-demo:
@@ -19,9 +16,6 @@ jobs:
 
       - name: Select Xcode
         run: sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
-
-      - name: Show Xcode version
-        run: xcodebuild -version
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -36,22 +30,13 @@ jobs:
 
       - name: Boot iPhone Simulator
         run: |
-          # Find an available iPhone simulator (prefer latest Pro model)
           UDID=$(xcrun simctl list devices available | grep "iPhone" | grep -v "iPad" | grep -v "unavailable" | head -1 | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')
           echo "Using simulator UDID: $UDID"
           echo "UDID=$UDID" >> "$GITHUB_ENV"
-
-          # Disable hardware keyboard so software keyboard appears
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-
-          # Boot the simulator
           xcrun simctl boot "$UDID" || true
           sleep 5
-
-          # Wait for simulator to be fully booted
           xcrun simctl bootstatus "$UDID" -b
-
-          # Open Simulator app
           open -a Simulator
           sleep 5
 
@@ -72,21 +57,15 @@ jobs:
       - name: Install app and enable Shiin IME keyboard
         run: |
           cd ios
-          # Find and install the built app
           APP_PATH=$(find ./DerivedData -name "ShiinIMEApp.app" -type d | head -1)
           echo "App path: $APP_PATH"
           xcrun simctl install "$UDID" "$APP_PATH"
           sleep 3
 
-          # Enable the Shiin IME keyboard via simulator preferences
-          # Write directly to the simulator's Preferences plist
           PREFS_DIR="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Library/Preferences"
           mkdir -p "$PREFS_DIR"
-
-          # Use PlistBuddy to add our keyboard to AppleKeyboards array
           PLIST="$PREFS_DIR/com.apple.Preferences.plist"
 
-          # Create plist if it doesn't exist
           if [ ! -f "$PLIST" ]; then
             echo '<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -95,7 +74,6 @@ jobs:
 </plist>' > "$PLIST"
           fi
 
-          # Add Shiin IME keyboard to AppleKeyboards array
           /usr/libexec/PlistBuddy -c "Add :AppleKeyboards array" "$PLIST" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :AppleKeyboards:0 string 'com.yugoito.shiinime.keyboard@sw=QWERTY;hw=Automatic'" "$PLIST" 2>/dev/null || \
           /usr/libexec/PlistBuddy -c "Set :AppleKeyboards:0 'com.yugoito.shiinime.keyboard@sw=QWERTY;hw=Automatic'" "$PLIST" 2>/dev/null || true
@@ -103,11 +81,9 @@ jobs:
           echo "Keyboard preferences written to $PLIST"
           cat "$PLIST"
 
-          # Also try simctl spawn approach
           xcrun simctl spawn "$UDID" defaults write com.apple.Preferences AppleKeyboards -array \
             "com.yugoito.shiinime.keyboard@sw=QWERTY;hw=Automatic" 2>&1 || true
 
-          # Shutdown and reboot to apply preferences
           xcrun simctl shutdown "$UDID" || true
           sleep 3
           xcrun simctl boot "$UDID" || true
@@ -118,7 +94,6 @@ jobs:
       - name: Start video recording
         run: |
           mkdir -p /tmp/recording
-          # Start recording in background (h264 codec, output as .mov)
           nohup xcrun simctl io "$UDID" recordVideo --codec=h264 /tmp/recording/demo.mov > /tmp/recording/record.log 2>&1 &
           RECORD_PID=$!
           echo "RECORD_PID=$RECORD_PID" >> "$GITHUB_ENV"
@@ -142,7 +117,6 @@ jobs:
 
       - name: Stop video recording
         run: |
-          # Stop the recording process with SIGINT
           pkill -INT -f "simctl io.*recordVideo" || true
           sleep 5
           ls -la /tmp/recording/
@@ -150,7 +124,6 @@ jobs:
 
       - name: Convert to MP4 and optimize
         run: |
-          # simctl records as .mov, convert to .mp4 for smaller size
           if [ -f /tmp/recording/demo.mov ]; then
             ffmpeg -i /tmp/recording/demo.mov -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k -movflags +faststart /tmp/recording/shiin-ime-demo.mp4 -y 2>&1 || \
             cp /tmp/recording/demo.mov /tmp/recording/shiin-ime-demo.mp4
