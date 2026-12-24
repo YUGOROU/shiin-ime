@@ -102,7 +102,11 @@ final class DemoKeyboardViewController: UIViewController {
         buildCandidateBar()
         buildKeys()
 
-        let main = UIStackView(arrangedSubviews: [outputContainer, candidateScrollView, bufferBar, keyboardStack])
+        // Spacer to push keyboard to bottom
+        let spacer = UIView()
+        spacer.translatesAutoresizingMaskIntoConstraints = false
+
+        let main = UIStackView(arrangedSubviews: [outputContainer, spacer, candidateScrollView, bufferBar, keyboardStack])
         main.axis = .vertical
         main.spacing = 0
         main.translatesAutoresizingMaskIntoConstraints = false
@@ -115,6 +119,7 @@ final class DemoKeyboardViewController: UIViewController {
             outputContainer.heightAnchor.constraint(equalToConstant: Layout.outputH),
             candidateScrollView.heightAnchor.constraint(equalToConstant: Layout.candidateBarH),
             bufferBar.heightAnchor.constraint(equalToConstant: Layout.bufferBarH),
+            keyboardStack.heightAnchor.constraint(equalToConstant: Layout.keysH),
         ])
     }
 
