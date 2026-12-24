@@ -15,7 +15,18 @@ targets:
     type: application
     platform: iOS
     deploymentTarget: "16.0"
-    sources: ShiinIMEApp
+    sources:
+      - path: ShiinIMEApp
+      - path: ShiinIMEKeyboard/Sources/ShiinInferenceEngine.swift
+      - path: ShiinIMEKeyboard/Sources/AzooKeyConverter.swift
+      - path: ShiinIMEKeyboard/Resources/encoder.mlpackage
+        buildPhase: resources
+        type: folder
+      - path: ShiinIMEKeyboard/Resources/decoder_step.mlpackage
+        buildPhase: resources
+        type: folder
+      - path: ShiinIMEKeyboard/Resources/vocab.json
+        buildPhase: resources
     info:
       path: ShiinIMEApp/Info.plist
       properties:
@@ -28,6 +39,8 @@ targets:
         SWIFT_VERSION: "5.10"
     dependencies:
       - target: ShiinIMEKeyboard
+      - package: AzooKeyKanaKanjiConverter
+        product: KanaKanjiConverterModuleWithDefaultDictionary
 
   ShiinIMEKeyboard:
     type: app-extension
